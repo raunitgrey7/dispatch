@@ -307,6 +307,12 @@ def train(cfg: TrainConfig) -> dict[str, Any]:
         "validation_after": after,
         "history": history,
     }
+    _write_outputs(net, cfg, summary)
+    return summary
+
+
+def _write_outputs(net: DispatchNet, cfg: TrainConfig, summary: dict[str, Any]) -> None:
+    """Save the checkpoint and the JSON training log next to it."""
     out = Path(cfg.out)
     save_checkpoint(
         net,
@@ -314,13 +320,12 @@ def train(cfg: TrainConfig) -> dict[str, Any]:
         {
             "scenario": cfg.scenario,
             "train_seed": cfg.seed,
-            "updates_completed": len(history),
-            "total_steps": total_steps,
+            "updates_completed": summary["updates_completed"],
+            "total_steps": summary["total_steps"],
             "package_version": __version__,
         },
     )
     out.with_suffix(".train.json").write_text(json.dumps(summary, indent=2))
-    return summary
 
 
 def _parse_bool(text: str) -> bool:

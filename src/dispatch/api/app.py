@@ -51,6 +51,12 @@ def create_app(api_key: str | None = None, service: DispatchService | None = Non
 
 
 def _register_routes(app: FastAPI, svc: DispatchService, metrics: Metrics, api_key: str | None) -> None:
+    _register_meta_routes(app, api_key, metrics)
+    _register_episode_routes(app, svc, metrics)
+    _register_analysis_routes(app, svc, metrics)
+
+
+def _register_meta_routes(app: FastAPI, api_key: str | None, metrics: Metrics) -> None:
     @app.get("/health", response_model=HealthResponse)
     def health() -> HealthResponse:
         return HealthResponse(
@@ -90,6 +96,8 @@ def _register_routes(app: FastAPI, svc: DispatchService, metrics: Metrics, api_k
         available = set(available_policies())
         return [PolicyInfo(name=n, description=POLICY_DESCRIPTIONS[n], available=n in available) for n in POLICY_NAMES]
 
+
+def _register_episode_routes(app: FastAPI, svc: DispatchService, metrics: Metrics) -> None:
     @app.post("/api/episodes", response_model=EpisodeResponse)
     def run_episode(req: EpisodeRequest) -> EpisodeResponse:
         try:
@@ -125,6 +133,8 @@ def _register_routes(app: FastAPI, svc: DispatchService, metrics: Metrics, api_k
             raise HTTPException(status_code=404, detail="unknown episode id")
         return item["replay"]
 
+
+def _register_analysis_routes(app: FastAPI, svc: DispatchService, metrics: Metrics) -> None:
     @app.post("/api/compare", response_model=CompareResponse)
     def compare(req: CompareRequest) -> CompareResponse:
         seeds = list(range(req.first_seed, req.first_seed + req.seeds))
