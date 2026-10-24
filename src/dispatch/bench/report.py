@@ -1,7 +1,10 @@
-"""Render ``results.json`` as Markdown tables (the README copies these verbatim)."""
+"""Render ``results.json`` as Markdown tables and refresh the README results section from them."""
 
 from __future__ import annotations
 
+import argparse
+import json
+from pathlib import Path
 from typing import Any
 
 
@@ -74,3 +77,59 @@ def render_markdown(payload: dict[str, Any]) -> str:
             f"{'PASS' if report['passed'] else 'FAIL'} |"
         )
     return "\n".join(parts) + "\n"
+
+
+README_START = "<!-- results:start -->"
+README_END = "<!-- results:end -->"
+
+
+def readme_section(payload: dict[str, Any]) -> str:
+    """The results section injected into the README: one table per scenario plus the determinism line."""
+    meta = payload["meta"]
+    parts = [
+        README_START,
+        f"Measured by `{meta['command']}` at commit `{meta['git_commit']}` on {meta['timestamp']} "
+        f"({meta['versions']['platform']}, Python {meta['versions']['python']}, torch {meta['versions']['torch']}, "
+        f"OR-Tools {meta['versions']['ortools']}); {len(meta['seeds'])} episodes per cell, seeds "
+        f"{meta['seeds'][0]} to {meta['seeds'][-1]}. Cost is kilometres plus late minutes; the comparison "
+        "column is the mean paired difference against greedy with a 95% bootstrap interval (negative is better).",
+        "",
+    ]
+    for scenario, summary in payload["summary"].items():
+        parts.append(scenario_table(scenario, summary, payload["paired"].get(scenario, {}), payload["policies"]))
+    passed = [p for p, r in payload["determinism"].items() if r["passed"]]
+    failed = [p for p, r in payload["determinism"].items() if not r["passed"]]
+    line = f"Determinism gate (two in-process runs and one fresh interpreter, seed {meta['seeds'][0]}): "
+    line += f"{len(passed)} of {len(payload['determinism'])} policies identical"
+    line += f"; failed: {', '.join(failed)}." if failed else "."
+    parts.extend([line, README_END])
+    return "\n".join(parts)
+
+
+def update_readme(readme_path: Path, payload: dict[str, Any]) -> None:
+    """Replace the text between the README markers with the current results."""
+    text = readme_path.read_text()
+    start, end = text.find(README_START), text.find(README_END)
+    if start < 0 or end < 0:
+        raise ValueError("README is missing the results markers")
+    new = text[:start] + readme_section(payload) + text[end + len(README_END) :]
+    readme_path.write_text(new)
+
+
+def main(argv: list[str] | None = None) -> int:
+    """``python -m dispatch.bench.report --readme README.md`` refreshes the README tables from results.json."""
+    parser = argparse.ArgumentParser(description="Render benchmark results.")
+    parser.add_argument("--results", type=Path, default=Path("benchmarks/results.json"))
+    parser.add_argument("--readme", type=Path, default=None, help="README file whose results section to update")
+    args = parser.parse_args(argv)
+    payload = json.loads(args.results.read_text())
+    if args.readme is not None:
+        update_readme(args.readme, payload)
+        print(f"updated {args.readme}")
+    else:
+        print(render_markdown(payload))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

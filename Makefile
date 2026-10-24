@@ -22,7 +22,7 @@ test:             ## Run the test suite
 	$(UV) run pytest -q
 
 bench:            ## Full benchmark: all policies, all scenarios, 30 seeds; writes benchmarks/results.json
-	$(UV) run python -m dispatch.bench --seeds 30 --jobs 2 $(BENCH_ARGS)
+	$(UV) run python -m dispatch.bench --seeds 30 --jobs 3 $(BENCH_ARGS)
 	$(UV) run python -m dispatch.bench.gate
 
 bench-quick:      ## CI benchmark: 6 seeds, two scenarios, then the quality gate
@@ -32,9 +32,9 @@ bench-quick:      ## CI benchmark: 6 seeds, two scenarios, then the quality gate
 gate:             ## Re-check benchmarks/results.json against benchmarks/thresholds.json
 	$(UV) run python -m dispatch.bench.gate
 
-train:            ## Train the PPO dispatcher (about four minutes on a laptop CPU)
-	$(UV) run python -m dispatch.train.ppo_train --updates 400 --episodes-per-update 8 --workers 3 \
-		--entropy-coef 0.002 --gamma 0.99 --lr 0.0001 --prior-scale 8 --max-minutes 4.5
+train:            ## Retrain the committed PPO checkpoint (exact command; about four minutes on a laptop CPU)
+	$(UV) run python -m dispatch.train.ppo_train --updates 400 --episodes-per-update 8 --workers 2 \
+		--entropy-coef 0.002 --gamma 0.99 --lr 0.0003 --prior-scale 8 --learn-prior false --max-minutes 4.5
 
 determinism:      ## Determinism gate for every policy on the baseline scenario
 	for p in nearest greedy local_search ortools ppo; do $(UV) run python -m dispatch.eval.determinism baseline $$p 1000 || exit 1; done
