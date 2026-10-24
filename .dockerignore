@@ -1,0 +1,11 @@
+.git
+.venv
+.pytest_cache
+.ruff_cache
+.hypothesis
+__pycache__
+benchmarks/results.json
+docs
+tests
+*.md
+!README.md
