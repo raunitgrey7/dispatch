@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dispatch dashboard</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>dispatch</h1>
+  <p class="sub">Reinforcement learning against optimisation for last-mile fleet dispatch. Every run below is a seeded simulation; the same seed gives the same episode for every policy.</p>
+  <p class="status" id="status">connecting</p>
+</header>
+
+<main>
+  <section class="card" id="run-card">
+    <h2>Run an episode</h2>
+    <form id="run-form" class="row">
+      <label>Scenario <select id="run-scenario"></select></label>
+      <label>Policy <select id="run-policy"></select></label>
+      <label>Seed <input id="run-seed" type="number" min="0" max="2147483647" value="1000"></label>
+      <label>Orders <input id="ov-orders" type="number" min="1" max="600" step="1" placeholder="scenario default"></label>
+      <label>Vehicles <input id="ov-vehicles" type="number" min="1" max="16" step="1" placeholder="default"></label>
+      <button type="submit" id="run-button">Run</button>
+    </form>
+    <p class="hint" id="scenario-hint"></p>
+    <div class="tiles" id="metric-tiles" hidden></div>
+  </section>
+
+  <section class="card" id="replay-card" hidden>
+    <h2>Episode replay</h2>
+    <div class="replay-controls row">
+      <button type="button" id="play-button">Play</button>
+      <input id="time-slider" type="range" min="0" max="600" step="0.5" value="0">
+      <span class="mono" id="clock">08:00</span>
+      <label>Speed <select id="speed"><option value="30">30x</option><option value="120" selected>120x</option><option value="480">480x</option></select></label>
+    </div>
+    <canvas id="map" width="720" height="720" aria-label="Map of depots, customers and vehicles"></canvas>
+    <div class="legend" id="legend"></div>
+    <details><summary>Event table</summary><div class="table-wrap"><table id="event-table"></table></div></details>
+  </section>
+
+  <section class="card" id="compare-card">
+    <h2>Compare two policies (paired on the same seeds)</h2>
+    <form id="compare-form" class="row">
+      <label>Scenario <select id="cmp-scenario"></select></label>
+      <label>Policy A <select id="cmp-a"></select></label>
+      <label>Policy B <select id="cmp-b"></select></label>
+      <label>Seeds <input id="cmp-seeds" type="number" min="1" max="20" value="5"></label>
+      <button type="submit" id="compare-button">Compare</button>
+    </form>
+    <p class="hint">Each interval is the mean per-episode difference A minus B with a 95% bootstrap interval. Negative is better for cost, lateness and distance; positive is better for on-time rate.</p>
+    <div id="compare-plots" class="intervals"></div>
+    <details id="compare-table-wrap" hidden><summary>Per-seed table</summary><div class="table-wrap"><table id="compare-table"></table></div></details>
+  </section>
+
+  <section class="card" id="whatif-card">
+    <h2>What-if scenarios</h2>
+    <form id="whatif-form" class="row">
+      <label>Policy <select id="wi-policy"></select></label>
+      <label>Seeds <input id="wi-seeds" type="number" min="1" max="10" value="3"></label>
+      <button type="submit" id="whatif-button">Run all scenarios</button>
+    </form>
+    <div class="table-wrap"><table id="whatif-table"></table></div>
+  </section>
+</main>
+
+<footer>
+  <p>API docs at <a href="/docs">/docs</a>. Health at <a href="/health">/health</a>. Metrics at <a href="/metrics">/metrics</a>.</p>
+</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
