@@ -1,0 +1,67 @@
+[project]
+name = "dispatch"
+version = "0.1.0"
+description = "Reinforcement learning against optimisation for last-mile fleet dispatch: seeded simulator, OR and PPO policies, paired evaluation, API and dashboard."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.162.0",
+    "gymnasium>=1.4.0",
+    "numpy>=2.5.4",
+    "ortools>=9.15.6755",
+    "prometheus-client>=0.26.0",
+    "pydantic>=2.14.1",
+    "pydantic-settings>=2.16.1",
+    "torch>=2.14.1",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[project.scripts]
+dispatch = "dispatch.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14.0"]
+build-backend = "uv_build"
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "hypothesis>=6.170.9",
+    "pytest>=9.1.1",
+    "pytest-timeout>=2.4.0",
+    "ruff>=0.17.2",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "W", "N", "SIM", "RUF", "PL"]
+ignore = ["PLR0913", "PLR2004", "RUF012", "PLR0915", "PLW2901", "PLC0415"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["PLR0912", "PLC0415", "N806", "PLR0914"]
+"src/dispatch/api/app.py" = ["PLR0915"]
+"src/dispatch/sim/plan.py" = ["PLR1730"]
+
+[tool.ruff.lint.pylint]
+max-args = 8
+max-branches = 14
+max-returns = 6
+max-statements = 60
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+timeout = 600
+filterwarnings = ["ignore::DeprecationWarning:starlette.*", "ignore:Using `httpx` with `starlette.testclient`"]
