@@ -13,10 +13,11 @@ def _pct(value: float) -> str:
 
 
 def _delta_cell(paired: dict[str, Any] | None) -> str:
+    """Mean paired cost difference with its interval (both in cost units), then the relative change."""
     if paired is None:
         return "baseline"
     pct = 100.0 * paired["mean_diff"] / paired["mean_b"] if paired["mean_b"] else 0.0
-    return f"{pct:+.1f}% [{paired['ci_low']:+.1f}, {paired['ci_high']:+.1f}]"
+    return f"{paired['mean_diff']:+.1f} [{paired['ci_low']:+.1f}, {paired['ci_high']:+.1f}] ({pct:+.1f}%)"
 
 
 def scenario_table(name: str, summary: dict[str, Any], paired: dict[str, Any], policies: list[str]) -> str:
@@ -34,7 +35,7 @@ def scenario_table(name: str, summary: dict[str, Any], paired: dict[str, Any], p
             continue
         delta = paired.get(policy, {}).get("cost") if policy in paired else None
         lines.append(
-            "| {p} | {ot} | {late:.1f} | {p95:.1f} | {dist:.1f} | {util} | {cost:.1f} | {delta} | {ms:.1f} |".format(
+            "| {p} | {ot} | {late:.1f} | {p95:.1f} | {dist:.1f} | {util} | {cost:.1f} | {delta} | {ms:.2f} |".format(
                 p=policy,
                 ot=_pct(row["on_time_rate"]["mean"]),
                 late=row["late_minutes_total"]["mean"],
@@ -61,8 +62,8 @@ def render_markdown(payload: dict[str, Any]) -> str:
         f"mode `{meta['mode']}`, wall time {meta['wall_seconds']:.0f} s.",
         "",
         "Means over the evaluation seeds. The cost column is kilometres driven plus late minutes; the "
-        "comparison column is the mean paired difference in cost against greedy with a 95% bootstrap "
-        "interval (negative is better).",
+        "comparison column is the mean paired difference in cost against greedy with its 95% bootstrap "
+        "interval, both in cost units, and the difference relative to greedy's mean (negative is better).",
         "",
     ]
     for scenario, summary in payload["summary"].items():
@@ -92,7 +93,8 @@ def readme_section(payload: dict[str, Any]) -> str:
         f"({meta['versions']['platform']}, Python {meta['versions']['python']}, torch {meta['versions']['torch']}, "
         f"OR-Tools {meta['versions']['ortools']}); {len(meta['seeds'])} episodes per cell, seeds "
         f"{meta['seeds'][0]} to {meta['seeds'][-1]}. Cost is kilometres plus late minutes; the comparison "
-        "column is the mean paired difference against greedy with a 95% bootstrap interval (negative is better).",
+        "column is the mean paired cost difference against greedy with its 95% bootstrap interval, both in cost "
+        "units, followed by the difference relative to greedy's mean (negative is better).",
         "",
     ]
     for scenario, summary in payload["summary"].items():
@@ -117,16 +119,20 @@ def update_readme(readme_path: Path, payload: dict[str, Any]) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """``python -m dispatch.bench.report --readme README.md`` refreshes the README tables from results.json."""
+    """Re-render ``results.md`` and the README results section from ``results.json`` without re-running anything."""
     parser = argparse.ArgumentParser(description="Render benchmark results.")
     parser.add_argument("--results", type=Path, default=Path("benchmarks/results.json"))
+    parser.add_argument("--markdown", type=Path, default=None, help="write the Markdown report to this file")
     parser.add_argument("--readme", type=Path, default=None, help="README file whose results section to update")
     args = parser.parse_args(argv)
     payload = json.loads(args.results.read_text())
+    if args.markdown is not None:
+        args.markdown.write_text(render_markdown(payload))
+        print(f"wrote {args.markdown}")
     if args.readme is not None:
         update_readme(args.readme, payload)
         print(f"updated {args.readme}")
-    else:
+    if args.markdown is None and args.readme is None:
         print(render_markdown(payload))
     return 0
 

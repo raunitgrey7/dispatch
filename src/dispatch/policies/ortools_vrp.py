@@ -11,8 +11,11 @@ scenario's late weight, and capacity is a load dimension.
 
 Guided local search improves the warm start. The search stops after a fixed
 number of solutions rather than a wall-clock limit, which keeps the policy
-deterministic; a generous time limit remains as a safety net and the policy
-counts how often it fired. OR-Tools works in integers, so distances are in
+deterministic while that count is what ends the search. A 5 s time limit
+remains as a safety net; when it binds, the plan depends on machine speed (the
+benchmark shows it binding in the overloaded scenarios, see
+docs/EVALUATION.md). ``fallbacks`` counts solves that returned no solution, in
+which case the greedy plan is kept. OR-Tools works in integers, so distances are in
 metres and times in tenths of a minute, with the speed factor frozen at the
 decision time (the simulator itself uses time-dependent speeds).
 """

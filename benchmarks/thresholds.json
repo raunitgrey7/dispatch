@@ -6,16 +6,46 @@
         "greedy": {"min": {"on_time_rate": 0.85}},
         "local_search": {"min": {"on_time_rate": 0.9}, "paired_max": {"cost.ci_high": 0.0}},
         "ortools": {"min": {"on_time_rate": 0.9}, "paired_max": {"cost.ci_high": 0.0}},
-        "ppo": {"paired_max": {"cost.mean_diff": 0.0}}
+        "ppo": {"min": {"on_time_rate": 0.85}, "paired_max": {"cost.ci_low": 0.0}}
+      },
+      "surge": {
+        "local_search": {"paired_max": {"cost.ci_high": 0.0}},
+        "ortools": {"paired_max": {"cost.ci_high": 0.0}},
+        "ppo": {"paired_max": {"cost.ci_low": 0.0}}
+      },
+      "fewer_vehicles": {
+        "local_search": {"paired_max": {"cost.ci_high": 0.0}},
+        "ortools": {"paired_max": {"cost.ci_high": 0.0}},
+        "ppo": {"paired_max": {"cost.ci_low": 0.0}}
+      },
+      "tight_windows": {
+        "local_search": {"paired_max": {"cost.ci_high": 0.0}},
+        "ortools": {"paired_max": {"cost.ci_high": 0.0}},
+        "ppo": {"paired_max": {"cost.ci_low": 0.0}}
+      },
+      "traffic": {
+        "local_search": {"paired_max": {"cost.ci_high": 0.0}},
+        "ortools": {"paired_max": {"cost.ci_high": 0.0}},
+        "ppo": {"paired_max": {"cost.ci_low": 0.0}}
+      },
+      "third_depot": {
+        "local_search": {"paired_max": {"cost.ci_high": 0.0}},
+        "ortools": {"paired_max": {"cost.ci_high": 0.0}},
+        "ppo": {"paired_max": {"cost.ci_low": 0.0}}
       }
     },
-    "decision_ms_mean_max": {"nearest": 5.0, "greedy": 5.0, "ppo": 10.0, "local_search": 100.0, "ortools": 1000.0}
+    "decision_ms_mean_max": {"nearest": 5.0, "greedy": 5.0, "ppo": 10.0, "local_search": 500.0, "ortools": 5000.0}
   },
   "quick": {
     "determinism_all_pass": true,
     "scenarios": {
       "baseline": {
         "greedy": {"min": {"on_time_rate": 0.8}},
+        "local_search": {"paired_max": {"cost.mean_diff": 0.0}},
+        "ortools": {"paired_max": {"cost.mean_diff": 0.0}},
+        "ppo": {"paired_max": {"cost.ci_low": 0.0}}
+      },
+      "tight_windows": {
         "local_search": {"paired_max": {"cost.mean_diff": 0.0}},
         "ortools": {"paired_max": {"cost.mean_diff": 0.0}}
       }

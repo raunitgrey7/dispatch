@@ -14,7 +14,6 @@ RUN groupadd --system dispatch && useradd --system --gid dispatch --create-home 
 WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
 COPY --chown=dispatch:dispatch checkpoints ./checkpoints
-COPY --chown=dispatch:dispatch src/dispatch/api/static ./static
 ENV PATH="/app/.venv/bin:$PATH" \
     DISPATCH_CHECKPOINT=/app/checkpoints/ppo_baseline.pt \
     PYTHONUNBUFFERED=1

@@ -3,8 +3,11 @@
 Thresholds live in ``benchmarks/thresholds.json`` keyed by benchmark mode
 (``full`` for the local benchmark, ``quick`` for CI). Per scenario and policy
 a rule set has ``min`` and ``max`` bounds on metric means and ``paired_max``
-bounds on fields of the paired comparison against greedy (for example
-``"cost.ci_high": 0.0`` demands that the whole interval lies below zero).
+bounds on fields of the paired comparison against greedy. Two forms are used:
+``"cost.ci_high": 0.0`` demands that the whole interval lies below zero (the
+policy is significantly cheaper than greedy), and ``"cost.ci_low": 0.0``
+demands that the interval does not lie entirely above zero (the policy is not
+significantly more expensive than greedy, a non-inferiority guard).
 Every check prints its observed value next to its threshold, so a failing CI
 run says what moved.
 """

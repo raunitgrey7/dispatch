@@ -64,4 +64,8 @@ max-statements = 60
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
 timeout = 600
-filterwarnings = ["ignore::DeprecationWarning:starlette.*", "ignore:Using `httpx` with `starlette.testclient`"]
+filterwarnings = [
+    "ignore::DeprecationWarning:starlette.*",
+    "ignore:Using `httpx` with `starlette.testclient`",
+    "ignore:builtin type .* has no __module__ attribute:DeprecationWarning",
+]
