@@ -96,7 +96,9 @@ All policies implement `Policy.decide(world, order) -> Assign | Replan`.
 * `ortools`: greedy insertion as a warm start, then OR-Tools guided local
   search on a pickup-and-delivery model with soft delivery deadlines, a load
   dimension and per-vehicle start nodes. Stops after a fixed number of
-  solutions (deterministic); a time limit is only a safety net.
+  solutions, which is deterministic; a 5 s time limit is a safety net, and
+  where it binds (the overloaded scenarios) the plan depends on machine
+  speed.
 * `ppo`: `DispatchNet`, a permutation-equivariant actor-critic. Each vehicle
   row goes through a shared encoder; the actor logit is a greedy prior
   (minus a scale times the normalised insertion cost) plus a zero-initialised

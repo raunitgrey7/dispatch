@@ -47,8 +47,8 @@ can change it.
 * **Travel**: straight-line distance times a circuity factor of 1.3 (the
   empirical ratio of road to Euclidean distance in cities lies between
   about 1.2 and 1.4). Speed is 24 km/h free flow, reduced during two
-  commuting peaks (`travel.commute_shape`, up to 35 percent slower at the
-  peak). Realised travel times are the planned time times a lognormal factor
+  commuting peaks (`travel.commute_shape`): at the peak a leg takes up to 35
+  percent longer than in free flow. Realised travel times are the planned time times a lognormal factor
   with unit mean and sigma 0.15, so plans are unbiased but not exact. Policies
   plan with expected times; they learn the realised time of a leg only when it
   ends.
@@ -57,10 +57,12 @@ can change it.
 * **Fleet**: six vans of capacity six parcels, starting at the stores in
   round-robin order.
 
-The baseline is calibrated so that the greedy policy delivers about 89
-percent of orders on time at about 80 percent utilisation: busy enough that
-decisions matter, not so overloaded that lateness swamps everything (that
-regime is covered by the `surge` and `fewer_vehicles` scenarios).
+The baseline demand level (200 expected orders) was chosen so that the
+fleet is busy enough for decisions to matter but not overloaded: in the
+benchmark, greedy delivers 91.4 percent of baseline orders on time at 80.8
+percent utilisation. The overloaded regime is covered by the `surge` and
+`fewer_vehicles` scenarios, where greedy's on-time rate falls to 66.6 and
+41.0 percent.
 
 ## Scenarios
 
@@ -121,8 +123,20 @@ from `results.json`.
   in integer metres and tenths of a minute, while the simulator uses
   time-dependent speeds; the solver therefore optimises a slightly different
   cost than the one it is scored on.
-* 30 seeds give intervals of a few percent on cost; differences smaller than
-  that are reported as not significant rather than resolved.
+* With 30 seeds the 95 percent interval of greedy's mean baseline cost is
+  863.4 to 917.0 around a mean of 889.8; paired intervals are narrower
+  because day-to-day variance cancels, but differences of a few percent can
+  still be unresolved and are reported as such.
+* The OR-Tools policy has a 5 s wall-clock safety limit per solve. In
+  `fewer_vehicles` (22 of 30 episodes), `surge` (14) and `traffic` (7) at least
+  one decision took 5 s or more, so those searches were probably cut by time
+  rather than by the solution count, and those cells depend on machine speed
+  and load. The determinism gate runs on the baseline, where the slowest
+  OR-Tools decision took 986.1 ms.
+* With six seeds (the CI quick mode) the sign-flip test cannot return a
+  p-value below about 0.03 (2 of 64 sign patterns), so quick-mode p-values are
+  floor values, not evidence of a weak effect.
 * Decision latency depends on the machine; the values in the results file
   come from the laptop that ran the benchmark and are recorded with its
-  platform string.
+  platform string. Other builds were running on the same machine at the time,
+  so the latencies are not a controlled measurement.
