@@ -6,13 +6,13 @@ import numpy as np
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
-from tests.conftest import TEST_SEED
 
 from dispatch.eval.determinism import determinism_gate, episode_digest
 from dispatch.eval.paired import bootstrap_mean_ci, paired_comparison, sign_flip_p_value
 from dispatch.eval.runner import run_episode
 from dispatch.eval.sweep import evaluation_seeds, sweep
 from dispatch.policies.greedy import GreedyPolicy
+from tests.conftest import TEST_SEED
 
 
 def test_bootstrap_interval_covers_the_true_mean_most_of_the_time() -> None:

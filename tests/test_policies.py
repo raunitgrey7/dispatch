@@ -5,7 +5,6 @@ from __future__ import annotations
 import numpy as np
 import pytest
 import torch
-from tests.conftest import TEST_SEED
 
 from dispatch.eval.runner import run_episode
 from dispatch.policies import POLICY_NAMES, available_policies, make_policy
@@ -16,6 +15,7 @@ from dispatch.policies.registry import ortools_available
 from dispatch.sim.features import N_GLOBAL_FEATURES, N_VEHICLE_FEATURES, VEHICLE_FEATURE_NAMES, greedy_choice
 from dispatch.sim.plan import DELIVER, PICKUP, Stop
 from dispatch.sim.world import Assign, DispatchWorld, Replan
+from tests.conftest import TEST_SEED
 
 
 def planned_cost(world: DispatchWorld, routes: dict[int, tuple[Stop, ...]]) -> float:
