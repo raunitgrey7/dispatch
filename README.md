@@ -1,5 +1,8 @@
 # dispatch
 
+[![ci](https://github.com/raunitgrey7/dispatch/actions/workflows/ci.yml/badge.svg)](https://github.com/raunitgrey7/dispatch/actions/workflows/ci.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Reinforcement learning against optimisation for last-mile fleet dispatch: a
 seeded discrete-event simulator of same-day delivery, five dispatch policies
 (two baselines, two operations-research re-optimisers, one PPO agent), a
@@ -82,7 +85,7 @@ statistics.
 ## Quickstart
 
 ```
-cd ~/forge/dispatch
+git clone https://github.com/raunitgrey7/dispatch.git && cd dispatch
 make setup        # uv sync: Python 3.13, CPU torch, OR-Tools
 make test         # 155 tests
 make bench        # 900 episodes plus the gates; writes benchmarks/results.json (5378.5 s on the reference laptop)

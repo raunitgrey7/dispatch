@@ -239,7 +239,7 @@ tables or `results.md` drift from `results.json`.
 
 ## 8. Final clean-shell run
 
-Command: `env -i HOME="$HOME" PATH="$HOME/.local/bin:/usr/bin:/bin:/usr/sbin:/sbin" /bin/zsh -f -c 'cd ~/forge/dispatch && make setup lint test gate'`
+Command: `env -i HOME="$HOME" PATH="$HOME/.local/bin:/usr/bin:/bin:/usr/sbin:/sbin" /bin/zsh -f -c 'cd dispatch && make setup lint test gate'`
 (exit status 0). Head of the output:
 
 ```
@@ -285,6 +285,7 @@ PASS  traffic/ortools ms/decision: 304.02 <= 5000.0
   measurement. One OR-Tools decision in `fewer_vehicles` took 15956.6 ms, well above the
   5 s limit, which suggests the process was starved of CPU at that moment.
 * The world is synthetic; no operator data was used.
-* The CI workflow has not run on GitHub; its commands were run locally.
-* The optional LLM enhancement allowed by the charter was not built.
+* CI on GitHub Actions runs lint, the tests and the quick benchmark with its gate; the full 900-episode
+  benchmark was run locally only.
+* No LLM component was built.
 * The dashboard was verified over HTTP, not visually in a browser.

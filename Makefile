@@ -40,7 +40,7 @@ determinism:      ## Determinism gate for every policy on the baseline scenario
 	for p in nearest greedy local_search ortools ppo; do $(UV) run python -m dispatch.eval.determinism baseline $$p 1000 || exit 1; done
 
 serve:            ## Run the API and dashboard on $(PORT)
-	$(UV) run uvicorn dispatch.api.app:app --host 0.0.0.0 --port $(PORT)
+	$(UV) run uvicorn dispatch.api.app:app --host 127.0.0.1 --port $(PORT)
 
 docker-build:     ## Build the container image
 	docker build -t dispatch:latest .
