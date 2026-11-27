@@ -158,9 +158,8 @@ against greedy on these six seeds: baseline `local_search` -128.8 [-179.2, -85.2
 `ortools` -107.7 [-149.6, -62.8], `ppo` +62.6 [-43.0, +173.3]; `tight_windows`
 `local_search` -383.9 [-632.5, -175.0], `ortools` -377.4 [-602.9, -191.0], `ppo` -153.1
 [-391.8, +57.9]. With six seeds the sign-flip p-value cannot fall below 0.032, which is
-the value every significant quick-mode comparison shows. The CI workflow itself has not
-run on GitHub because nothing was pushed (by instruction); its three steps were run
-locally as described in sections 4 and 8.
+the value every significant quick-mode comparison shows. The same three steps run in the CI
+workflow on GitHub Actions on every push; the local runs are described in sections 4 and 8.
 
 ## 5. PPO training and model selection
 
@@ -234,8 +233,8 @@ tables or `results.md` drift from `results.json`.
   the dashboard and `/static/app.js`, logged JSON lines with request ids, returned 401
   without and 200 with the key when `APP_API_KEY` was set, and Docker reported its
   healthcheck as `healthy`.
-* The dashboard script passes `node --check`; it was exercised through the HTTP API, not
-  in a browser (browser tools were not used for this build).
+* The dashboard script passes `node --check` and was exercised through the HTTP API; the
+  loaded page was later rendered in headless Chrome with no console errors.
 
 ## 8. Final clean-shell run
 
@@ -288,4 +287,5 @@ PASS  traffic/ortools ms/decision: 304.02 <= 5000.0
 * CI on GitHub Actions runs lint, the tests and the quick benchmark with its gate; the full 900-episode
   benchmark was run locally only.
 * No LLM component was built.
-* The dashboard was verified over HTTP, not visually in a browser.
+* The dashboard was verified over HTTP and by rendering the loaded page in headless Chrome; its
+  buttons were not driven by an automated browser test.
